@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Brain Explorer · Interactive 3D model of the human brain</title>
+  <meta name="description" content="Rotate, zoom and explore a 3D model of the human brain. Select regions to learn what they do and watch simplified animations of sensory input, movement, memory, emotion and attention.">
+  <meta name="theme-color" content="#0a1020">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/styles.css">
+
+  <!-- Every URL below is relative, so the site works at https://user.github.io/repo-name/ as well as at a domain root. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.min.js",
+      "three/addons/": "./vendor/addons/"
+    }
+  }
+  </script>
+  <link rel="modulepreload" href="./vendor/three.module.min.js">
+  <link rel="modulepreload" href="./js/main.js">
+</head>
+<body>
+  <a class="skip-link" href="#panel">Skip to region and process controls</a>
+
+  <div class="app">
+    <header class="masthead">
+      <h1>Brain Explorer</h1>
+      <p>An educational 3D model of the human brain</p>
+    </header>
+
+    <section class="viewport" aria-label="3D brain viewer">
+      <div class="toolbar" role="toolbar" aria-label="View controls">
+        <button type="button" class="btn" id="btn-labels" aria-pressed="true">Labels</button>
+        <button type="button" class="btn" id="btn-inside" aria-pressed="false" title="Make the outer cortex see-through to reveal deep structures">See inside</button>
+        <button type="button" class="btn" id="btn-rotate" aria-pressed="false">Auto-rotate</button>
+        <button type="button" class="btn" id="btn-reset">Reset camera</button>
+        <button type="button" class="btn btn--primary" id="btn-whole">Whole brain</button>
+        <button type="button" class="btn" id="btn-shot" title="Download the current view as a PNG image">Save image</button>
+        <button type="button" class="btn" id="btn-theme">Light mode</button>
+      </div>
+
+      <div class="stage" id="stage">
+        <canvas id="canvas" tabindex="0" role="application"
+          aria-label="Interactive 3D brain model. Arrow keys rotate, plus and minus zoom, shift with arrow keys pans, R resets the camera. Use the region list to select parts of the brain."
+          aria-describedby="hint"></canvas>
+        <div class="labels" id="labels"></div>
+
+        <p class="hint" id="hint">Drag to rotate · scroll or pinch to zoom · right-drag or two fingers to pan.
+          With the model focused: arrows rotate, + / − zoom, Shift + arrows pan, R reset.</p>
+
+        <div class="overlay" id="loading" role="status">
+          <div class="spinner" aria-hidden="true"></div>
+          <p>Building the brain model…</p>
+        </div>
+
+        <div class="overlay overlay--fallback" id="fallback" hidden>
+          <h2>The 3D view isn’t available</h2>
+          <p id="fallback-reason">Your browser or device couldn’t start WebGL, which the 3D model needs.</p>
+          <p>You can still read about every region and process in the panel. To see the model, try a current version of Chrome, Edge, Firefox or Safari, and make sure hardware acceleration is on.</p>
+        </div>
+
+        <noscript>
+          <div class="overlay overlay--fallback">
+            <h2>JavaScript is required</h2>
+            <p>Brain Explorer needs JavaScript to draw the 3D model. Please enable it and reload.</p>
+          </div>
+        </noscript>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel" aria-label="Brain regions and processes">
+      <div class="tabs" role="tablist" aria-label="Explore by">
+        <button type="button" class="tab" role="tab" id="tab-regions" aria-controls="pane-regions" aria-selected="true">Regions</button>
+        <button type="button" class="tab" role="tab" id="tab-processes" aria-controls="pane-processes" aria-selected="false" tabindex="-1">Processes</button>
+        <button type="button" class="tab" role="tab" id="tab-quiz" aria-controls="pane-quiz" aria-selected="false" tabindex="-1">Quiz</button>
+      </div>
+
+      <div class="pane" id="pane-regions" role="tabpanel" aria-labelledby="tab-regions">
+        <div class="search">
+          <label for="search" class="sr-only">Search regions</label>
+          <input id="search" type="search" placeholder="Search regions, e.g. memory, speech, balance" autocomplete="off">
+        </div>
+        <div id="region-list"></div>
+        <article class="card" id="region-detail" aria-live="polite"></article>
+      </div>
+
+      <div class="pane" id="pane-processes" role="tabpanel" aria-labelledby="tab-processes" hidden>
+        <div class="chips" id="process-list" role="group" aria-label="Brain processes"></div>
+        <article class="card" id="process-detail"></article>
+      </div>
+
+      <div class="pane" id="pane-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+        <article class="card" id="quiz-detail"></article>
+      </div>
+
+      <details class="legend" id="view-options" open>
+        <summary>View options</summary>
+        <div class="options-body">
+          <p class="opt-title" id="view-title">Camera view</p>
+          <div class="chips" role="group" aria-labelledby="view-title">
+            <button type="button" class="btn btn--small" data-view="left">Left</button>
+            <button type="button" class="btn btn--small" data-view="right">Right</button>
+            <button type="button" class="btn btn--small" data-view="top">Top</button>
+            <button type="button" class="btn btn--small" data-view="bottom">Bottom</button>
+            <button type="button" class="btn btn--small" data-view="front">Front</button>
+            <button type="button" class="btn btn--small" data-view="back">Back</button>
+          </div>
+          <div class="opt-row">
+            <label for="rng-cortex">Cortex opacity <output id="rng-cortex-out" for="rng-cortex">100%</output></label>
+            <input type="range" id="rng-cortex" min="10" max="100" value="100" step="5">
+          </div>
+          <label class="check"><input type="checkbox" id="chk-areas"> Show functional areas on the cortex</label>
+          <label class="check"><input type="checkbox" id="chk-right" checked> Right hemisphere</label>
+          <label class="check"><input type="checkbox" id="chk-left" checked> Left hemisphere</label>
+          <p class="muted small">Hide one hemisphere to see inside the other.</p>
+        </div>
+      </details>
+
+      <details class="legend" id="legend">
+        <summary>Legend</summary>
+        <div id="legend-body"></div>
+      </details>
+
+      <p class="note">This is a simplified educational model. Shapes are stylised, and the process animations are schematic: real brain activity involves many more regions working in parallel, with feedback and individual differences. It is not for medical use.</p>
+    </aside>
+  </div>
+
+  <div class="tooltip" id="tooltip" hidden></div>
+  <div class="sr-only" id="status" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/main.js"></script>
+  <script>
+    // If the module script never starts (very old browser), say so instead of spinning forever.
+    setTimeout(function () {
+      if (document.body.dataset.ready) return;
+      var f = document.getElementById('fallback');
+      var l = document.getElementById('loading');
+      if (f && l && !(HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'))) {
+        l.hidden = true; f.hidden = false;
+        document.getElementById('fallback-reason').textContent = 'This browser is too old to run the 3D model (it needs import map support).';
+      }
+    }, 4000);
+  </script>
+</body>
+</html>
