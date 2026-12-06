@@ -3,14 +3,23 @@
 
 export const GROUPS = [
   { id: 'cortex', title: 'Cerebrum: the four lobes' },
+  { id: 'gyrus', title: 'Major gyri (cortex ridges)' },
   { id: 'base', title: 'Hindbrain' },
   { id: 'deep', title: 'Deep structures (inside)' },
+  { id: 'pathway', title: 'Sensory pathway structures (inside)' },
   { id: 'area', title: 'Functional areas on the cortex' },
 ];
 
+/** Structures that sit inside the brain: the outer cortex is made see-through when one is selected. */
+export const isDeep = (r) => r.group === 'deep' || r.group === 'pathway' || !!r.deep;
+/** Regions painted on the cortex surface as patches (functional areas and surface gyri). */
+export const isOverlay = (r) => r.group === 'area' || (r.group === 'gyrus' && !r.deep);
+
 /**
  * group: 'cortex' lobes cover the surface, 'base' parts are visible from outside,
- *        'deep' parts sit inside the cerebrum and need the cortex made see-through.
+ *        'deep' parts sit inside the cerebrum and need the cortex made see-through,
+ *        'gyrus' ridges are painted on the cortex (deep: true = on the inner surface, drawn as a 3D band),
+ *        'pathway' structures (nerves, tracts and relay nuclei of vision, smell and hearing) sit inside.
  * dir:   unit direction (in the lobe's ellipsoid frame) used to place labels and pathway ends.
  * focus/view/zoom: where the camera looks when the region is selected.
  */
@@ -122,16 +131,6 @@ export const REGIONS = [
     dir: [0, 0, 0], focus: [0.3, -0.55, 0.4], view: [1, 0.4, 0.7], zoom: 0.5,
   },
   {
-    id: 'pineal', name: 'Pineal gland', group: 'deep', color: '#c7b3ff',
-    location: 'Tiny pinecone-shaped gland on the midline, just behind the thalamus where the two hemispheres meet.',
-    functions: [
-      'Makes melatonin, a hormone that signals night-time to the body',
-      'Helps set the sleep\u2013wake rhythm, with input from the body clock',
-      'Melatonin release rises in darkness and falls with bright light',
-    ],
-    dir: [0, 0, 0], focus: [0, 0.55, -1.35], view: [1, 0.5, 0.4], zoom: 0.42,
-  },
-  {
     id: 'basal', name: 'Basal ganglia', group: 'deep', color: '#e07bb8',
     location: 'Cluster of nuclei deep in each hemisphere, beside and around the thalamus (here: caudate and putamen).',
     functions: [
@@ -149,7 +148,7 @@ export const REGIONS = [
       'Lets the two sides share information and coordinate',
       'Carries hundreds of millions of nerve fibres',
     ],
-    dir: [0, 0, 0], focus: [0, 1.3, 0], view: [1, 0.5, 0.5], zoom: 0.65,
+    dir: [0, 0, 0], focus: [0, 1.7, 0], view: [1, 0.5, 0.5], zoom: 0.65,
   },
   {
     id: 'motor', name: 'Primary motor cortex', group: 'area', color: '#2f6bff',
@@ -211,6 +210,237 @@ export const REGIONS = [
     ],
     dir: [0, 0, 0], focus: [0.8, 0.3, -4.0], view: [0.5, 0.2, -1], zoom: 0.62,
   },
+
+  // ------------------------------------------------------------------ pineal gland
+  {
+    id: 'pineal', name: 'Pineal gland', group: 'deep', color: '#e6b422',
+    location: 'Tiny pine-cone-shaped gland on the midline, tucked behind the thalamus and under the back end of the corpus callosum, just above the midbrain.',
+    functions: [
+      'Releases melatonin, the hormone that signals \u201cnight\u201d to the body',
+      'Helps set the sleep\u2013wake (circadian) rhythm together with the hypothalamic body clock',
+      'Gets information about light and dark indirectly from the eyes, through a long relay that starts in the hypothalamus',
+      'A hormone-making (neuroendocrine) gland: it releases melatonin into the blood rather than sending signals to other brain regions',
+    ],
+    focus: [0, 0.15, -1.3], view: [0.9, -0.1, -0.5], zoom: 0.36,
+  },
+
+  // ------------------------------------------------------------------ major gyri
+  {
+    id: 'g_sfg', name: 'Superior frontal gyrus', group: 'gyrus', color: '#c026d3',
+    location: 'Top edge of the frontal lobe, running front to back along the upper margin beside the midline.',
+    functions: [
+      'Helps plan and sequence complex movements (the supplementary motor area is at its back end)',
+      'Contributes to working memory and executive control',
+      'Takes part in self-related thinking',
+    ],
+  },
+  {
+    id: 'g_mfg', name: 'Middle frontal gyrus', group: 'gyrus', color: '#0d9488',
+    location: 'Broad strip across the side of the frontal lobe, between the superior and inferior frontal gyri.',
+    functions: [
+      'Dorsolateral prefrontal cortex: working memory, planning and sustained attention',
+      'Its back end holds the frontal eye field, which drives voluntary eye movements',
+      'Helps switch between tasks and rules',
+    ],
+  },
+  {
+    id: 'g_ifg', name: 'Inferior frontal gyrus', group: 'gyrus', color: '#facc15',
+    location: 'Lowest of the three frontal gyri, just above the lateral fissure and in front of the motor cortex.',
+    functions: [
+      'On the left side it contains Broca\u2019s area: producing speech and building grammar',
+      'On the right side it helps you stop or inhibit an action',
+      'Takes part in understanding the meaning and order of words',
+    ],
+  },
+  {
+    id: 'g_pre', name: 'Precentral gyrus', group: 'gyrus', color: '#dc2626',
+    location: 'Ridge just in front of the central sulcus, running from the top of the brain down toward the lateral fissure.',
+    functions: [
+      'Holds the primary motor cortex',
+      'Sends voluntary movement commands to the opposite side of the body',
+      'Laid out as a body map (motor homunculus): hands, face and tongue get the biggest share',
+    ],
+  },
+  {
+    id: 'g_post', name: 'Postcentral gyrus', group: 'gyrus', color: '#2563eb',
+    location: 'Ridge just behind the central sulcus, running parallel to the precentral gyrus.',
+    functions: [
+      'Holds the primary somatosensory cortex',
+      'Receives touch, pressure, temperature, pain and body-position signals from the opposite side of the body',
+      'Laid out as a body map (sensory homunculus)',
+    ],
+  },
+  {
+    id: 'g_smg', name: 'Supramarginal gyrus', group: 'gyrus', color: '#16a34a',
+    location: 'Part of the lower parietal lobe, arching over the back end of the lateral fissure.',
+    functions: [
+      'Helps process the sounds of words (phonology)',
+      'Supports body awareness and the sense of touch in context',
+      'Plans skilled, learned movements (praxis)',
+    ],
+  },
+  {
+    id: 'g_ang', name: 'Angular gyrus', group: 'gyrus', color: '#ec4899',
+    location: 'Rear part of the lower parietal lobe, near where the parietal, temporal and occipital lobes meet.',
+    functions: [
+      'Links written symbols to meaning (reading)',
+      'Number processing and calculation',
+      'Combines information from different senses and directs attention in space',
+    ],
+  },
+  {
+    id: 'g_stg', name: 'Superior temporal gyrus', group: 'gyrus', color: '#f97316',
+    location: 'Top gyrus of the temporal lobe, just below the lateral fissure.',
+    functions: [
+      'Contains the primary auditory cortex (on Heschl\u2019s gyrus, tucked into its upper surface)',
+      'Its back part on the left side includes Wernicke\u2019s area: understanding speech',
+      'Processes the sounds of speech and music',
+    ],
+  },
+  {
+    id: 'g_mtg', name: 'Middle temporal gyrus', group: 'gyrus', color: '#06b6d4',
+    location: 'Middle strip on the side of the temporal lobe, between the superior and inferior temporal gyri.',
+    functions: [
+      'Helps retrieve the meaning of words and facts (semantic memory)',
+      'Its back end lies close to the visual motion area (MT/V5)',
+      'Takes part in recognising faces and objects',
+    ],
+  },
+  {
+    id: 'g_itg', name: 'Inferior temporal gyrus', group: 'gyrus', color: '#6366f1',
+    location: 'Lowest gyrus on the side of the temporal lobe, curving round onto the underside of the brain.',
+    functions: [
+      'Recognises objects, faces and complex shapes (end of the visual \u201cwhat\u201d stream)',
+      'Stores and recalls visual memories',
+      'Damage can contribute to visual agnosia: seeing something but not recognising it',
+    ],
+  },
+  {
+    id: 'g_cing', name: 'Cingulate gyrus', group: 'gyrus', deep: true, color: '#fb7185',
+    location: 'Arched band on the inner (medial) surface of each hemisphere, wrapping over the corpus callosum.',
+    functions: [
+      'Part of the limbic system: links emotion, memory and behaviour',
+      'Front part: motivation, error detection and the unpleasantness of pain',
+      'Back part: memory and self-related thought (default mode network)',
+    ],
+    view: [1, 0.35, 0.15], zoom: 0.62,
+  },
+  {
+    id: 'g_para', name: 'Parahippocampal gyrus', group: 'gyrus', deep: true, color: '#84cc16',
+    location: 'Gyrus on the inner underside of the temporal lobe, running alongside and just below the hippocampus.',
+    functions: [
+      'Passes information between the cortex and the hippocampus (its front end is the entorhinal cortex)',
+      'Helps you recognise scenes and places',
+      'Important for forming and retrieving memories',
+    ],
+    view: [0.6, -0.55, 0.8], zoom: 0.55,
+  },
+
+  // ------------------------------------------------------------------ visual pathway structures
+  {
+    id: 'opticnerve', name: 'Optic nerve', group: 'pathway', color: '#ffd166',
+    location: 'Leaves the back of each eye and runs back and inward, under the frontal lobe, to meet its partner at the optic chiasma.',
+    functions: [
+      'Carries signals from the retina\u2019s ganglion cells to the brain',
+      'Each nerve carries information from one eye only',
+      'Really an extension of the brain itself (the retina grows out of the developing brain), so it is wrapped in the same protective layers',
+    ],
+    focus: [0.9, -1.25, 3.0], view: [0.6, -0.8, 0.5], zoom: 0.55,
+  },
+  {
+    id: 'chiasma', name: 'Optic chiasma', group: 'pathway', color: '#ffbe3d',
+    location: 'X-shaped crossing on the midline just in front of the hypothalamus and above the pituitary gland, where the two optic nerves meet.',
+    functions: [
+      'Fibres from the inner (nasal) half of each retina cross to the opposite side',
+      'Fibres from the outer (temporal) half stay on the same side',
+      'So each optic tract carries the opposite half of the visual field, seen by both eyes',
+    ],
+    focus: [0, -1.05, 1.1], view: [0.5, -0.8, 0.9], zoom: 0.4,
+  },
+  {
+    id: 'optictract', name: 'Optic tract', group: 'pathway', color: '#f4a62a',
+    location: 'Band of fibres running back from the chiasma, around the brainstem, to the lateral geniculate nucleus of the thalamus.',
+    functions: [
+      'Carries signals from both eyes about the opposite side of the visual field',
+      'Most fibres end in the lateral geniculate nucleus',
+      'A few branch to the midbrain for reflexes such as the pupil light reflex and turning the eyes to a movement',
+    ],
+    focus: [0.85, -0.85, 0.3], view: [1, -0.3, 0.45], zoom: 0.5,
+  },
+  {
+    id: 'lgn', name: 'Lateral geniculate nucleus', group: 'pathway', color: '#ff8c42',
+    location: 'Small bump on the underside of the back of each thalamus, just beside the medial geniculate nucleus.',
+    functions: [
+      'Main relay of visual signals on their way to the primary visual cortex',
+      'Has six layers: two for motion and coarse detail, four for fine detail and colour',
+      'Keeps the input from the two eyes in separate layers, and also receives a lot of feedback from the cortex',
+    ],
+    focus: [1.0, 0, -0.8], view: [1, 0.2, -0.45], zoom: 0.4,
+  },
+
+  // ------------------------------------------------------------------ olfactory pathway structures
+  {
+    id: 'olfactory', name: 'Olfactory bulb and tract', group: 'pathway', color: '#c77dff',
+    location: 'An oval bulb under the front of each frontal lobe, resting on the bone above the nose, with a thin tract running back along the underside of the frontal lobe.',
+    functions: [
+      'Receives smell signals from the receptor cells in the nose (cranial nerve I)',
+      'Sorts odour signals in round clusters called glomeruli',
+      'Sends them back along the olfactory tract to the olfactory cortex and amygdala',
+    ],
+    focus: [0.75, -1.1, 2.7], view: [0.7, -0.8, 0.5], zoom: 0.55,
+  },
+  {
+    id: 'piriform', name: 'Piriform cortex', group: 'pathway', color: '#e0aaff', noQuiz: true,
+    location: 'Primary olfactory cortex on the underside of the brain, where the frontal and temporal lobes meet, next to the amygdala.',
+    functions: [
+      'First stage of smell processing in the cortex',
+      'Recognises odour patterns',
+      'Connects strongly to the amygdala, the hippocampus and (via the thalamus) the frontal lobe',
+    ],
+    focus: [1.38, -1.28, 1.75], view: [0.8, -0.7, 0.6], zoom: 0.4,
+  },
+
+  // ------------------------------------------------------------------ auditory pathway structures
+  {
+    id: 'cochlear', name: 'Cochlear nuclei', group: 'pathway', color: '#5ec8ff', noQuiz: true,
+    location: 'Two small clusters on the outer back surface of the brainstem, where the pons meets the medulla.',
+    functions: [
+      'First brainstem stop for hearing: every cochlear-nerve fibre ends here',
+      'Begins sorting sound by pitch, timing and loudness',
+      'Sends signals up the brainstem on both sides',
+    ],
+    focus: [0.55, -2.1, -0.85], view: [0.7, 0.2, -1], zoom: 0.42,
+  },
+  {
+    id: 'olive', name: 'Superior olivary complex', group: 'pathway', color: '#7ad7c4', noQuiz: true,
+    location: 'Cluster of nuclei in the lower pons, a little above the cochlear nuclei.',
+    functions: [
+      'First place where signals from both ears meet',
+      'Compares tiny differences in arrival time and loudness to work out where a sound is coming from',
+      'Sends the combined signal up the lateral lemniscus',
+    ],
+    focus: [0.35, -1.8, -0.35], view: [1, 0.2, 0.1], zoom: 0.42,
+  },
+  {
+    id: 'ic', name: 'Inferior colliculus', group: 'pathway', color: '#4aa8ff',
+    location: 'Pair of rounded bumps on the back of the midbrain (the lower two of the four colliculi).',
+    functions: [
+      'Main hearing relay in the midbrain, collecting nearly all signals that come up from the brainstem',
+      'Helps locate sounds',
+      'Helps trigger startle and head-turning reflexes to sudden sounds',
+    ],
+    focus: [0.3, -0.6, -0.9], view: [0.8, 0.3, -1], zoom: 0.42,
+  },
+  {
+    id: 'mgn', name: 'Medial geniculate nucleus', group: 'pathway', color: '#2f8cf0',
+    location: 'Small bump on the underside of the back of each thalamus, just inside (medial to) the lateral geniculate nucleus.',
+    functions: [
+      'Thalamic relay for hearing: passes sound signals on to the auditory cortex',
+      'Organised by pitch, like a keyboard',
+      'Also receives feedback from the auditory cortex',
+    ],
+    focus: [0.62, -0.12, -1.1], view: [0.9, 0.2, -0.9], zoom: 0.4,
+  },
 ];
 
 const FACTS = {
@@ -224,7 +454,6 @@ const FACTS = {
   amygdala: 'Despite its \u201cfear centre\u201d reputation, it also responds to positive and surprising events.',
   thalamus: 'The name comes from the Greek for \u201cinner chamber\u201d.',
   hypothalamus: 'It connects the nervous system to the hormone system through the pituitary gland.',
-  pineal: 'The philosopher Descartes called it the seat of the soul; today we know it mainly makes melatonin.',
   basal: 'Loss of dopamine-producing neurons that connect to this area underlies Parkinson\u2019s disease.',
   callosum: 'It is the largest bundle of nerve fibres in the brain.',
   motor: 'The body map here is called the \u201cmotor homunculus\u201d.',
@@ -233,11 +462,34 @@ const FACTS = {
   wernicke: 'Named after Carl Wernicke, who described language-comprehension problems in 1874.',
   auditory: 'It responds to different pitches in an orderly map, much like piano keys.',
   visual: 'A small injury here can cause a blind patch in the opposite visual field.',
+  pineal: 'It often becomes calcified with age, which makes it a handy midline landmark on X-rays and CT scans.',
+  g_sfg: 'It runs along the very top edge of the brain, right beside the longitudinal fissure.',
+  g_mfg: 'It is the largest of the three frontal gyri on the side of the brain, and a main part of the dorsolateral prefrontal cortex.',
+  g_ifg: 'Its three parts are called opercular, triangular and orbital.',
+  g_pre: 'Giant Betz cells here send some of the longest nerve fibres in the body down to the spinal cord.',
+  g_post: 'The detailed body map here was drawn by Wilder Penfield, who stimulated the cortex of awake patients during surgery.',
+  g_smg: 'Damage on the left can cause apraxia: trouble carrying out skilled movements even though the muscles are strong enough.',
+  g_ang: 'Damage to the left angular gyrus has been linked to Gerstmann syndrome: trouble with arithmetic and writing, telling fingers apart, and left\u2013right confusion.',
+  g_stg: 'Heschl\u2019s gyrus, hidden on its upper surface, is the first cortical stop for sound.',
+  g_mtg: 'It sits between two long grooves, the superior and inferior temporal sulci.',
+  g_itg: 'Neurons in the matching area of monkeys respond strongly to faces and hands.',
+  g_cing: 'Its name comes from the Latin for \u201cbelt\u201d or \u201cgirdle\u201d, because it wraps around the corpus callosum.',
+  g_para: 'The entorhinal cortex at its front end is among the first places affected in Alzheimer\u2019s disease.',
+  opticnerve: 'Each optic nerve holds about a million nerve fibres.',
+  chiasma: 'A tumour of the pituitary gland pressing here classically causes loss of the outer part of both visual fields (bitemporal hemianopia).',
+  optictract: 'Damage to one optic tract blinds the opposite half of the visual field in both eyes (homonymous hemianopia).',
+  lgn: 'Its name comes from the Latin \u201cgeniculatus\u201d, meaning \u201cbent like a knee\u201d.',
+  olfactory: 'Smell is the only major sense whose signals reach the cortex without first being relayed through the thalamus.',
+  piriform: 'Its name means \u201cpear-shaped\u201d.',
+  cochlear: 'Every fibre of the cochlear nerve ends here.',
+  olive: 'It can pick up differences in arrival time between the two ears as small as tens of millionths of a second.',
+  ic: 'With the superior colliculi above it, it forms the tectum, Latin for \u201croof\u201d of the midbrain.',
+  mgn: 'A memory trick: Lateral geniculate = Light, Medial geniculate = Music.',
 };
 for (const r of REGIONS) r.fact = FACTS[r.id];
 
 /** Order for the guided tour. */
-export const TOUR = ['frontal', 'parietal', 'temporal', 'occipital', 'cerebellum', 'brainstem', 'thalamus', 'hypothalamus', 'pineal', 'hippocampus', 'amygdala', 'basal', 'callosum'];
+export const TOUR = ['frontal', 'parietal', 'temporal', 'occipital', 'cerebellum', 'brainstem', 'thalamus', 'hypothalamus', 'hippocampus', 'amygdala', 'basal', 'callosum'];
 
 export const REGION_BY_ID = Object.fromEntries(REGIONS.map((r) => [r.id, r]));
 
@@ -246,6 +498,7 @@ export const EXTERNALS = {
   body: { name: 'Body (via spinal cord)', pos: [0, -4.55, -1.15] },
   eyes: { name: 'Eyes', pos: [1.5, -0.55, 5.5] },
   ears: { name: 'Ears', pos: [4.7, -0.9, -0.2] },
+  nose: { name: 'Nose (smell receptors)', pos: [0.45, -2.15, 4.9] },
 };
 
 /**
@@ -479,12 +732,63 @@ export const PROCESSES = [
     steps: [
       { title: 'The body clock', text: 'A cluster in the hypothalamus keeps a roughly 24-hour rhythm, set mainly by light detected through the eyes.',
         regions: ['hypothalamus'], paths: [['eyes', 'hypothalamus', { arc: 0.12 }]] },
-      { title: 'Winding down', text: 'As it gets dark, the body clock leads to the pineal gland releasing melatonin (by a multi-step route, drawn here as one path), while sleep-promoting circuits quiet the brainstem systems that keep you alert.',
-        regions: ['hypothalamus', 'pineal', 'brainstem'], paths: [['hypothalamus', 'pineal', { arc: 0.1 }], ['hypothalamus', 'brainstem', { arc: 0.1 }]] },
+      { title: 'Winding down', text: 'Sleep-promoting circuits in the hypothalamus quiet the brainstem systems that keep you alert. In darkness the body clock also signals the pineal gland, which releases melatonin (the real route is a long relay through the spinal cord and neck, simplified here as one path).',
+        regions: ['hypothalamus', 'brainstem', 'pineal'], paths: [['hypothalamus', 'brainstem', { arc: 0.1 }], ['hypothalamus', 'pineal', { arc: 0.25 }]] },
       { title: 'The gate closes', text: 'With alerting signals reduced, the thalamus relays less of the outside world to the cortex.',
         regions: ['brainstem', 'thalamus'], paths: [['brainstem', 'thalamus', { arc: 0.1 }]] },
       { title: 'Memory replay', text: 'During sleep the hippocampus and cortex exchange signals that are thought to help stabilise memories.',
         regions: ['hippocampus', 'temporal', 'frontal'], paths: [['hippocampus', 'temporal', { arc: 0.05 }], ['hippocampus', 'frontal']] },
+    ],
+  },
+
+  {
+    id: 'visualpath', name: 'Visual pathway', color: '#ffd54a', view: 'top',
+    summary: 'From the retina, through the optic nerve, chiasma and lateral geniculate nucleus, to the visual cortex.',
+    steps: [
+      { title: 'Retina to optic nerve', text: 'Light is focused onto the retina, where rods and cones turn it into electrical signals. Ganglion cells collect them and send their fibres out of each eye as the optic nerve.',
+        regions: ['opticnerve'], paths: [['eyes', 'chiasma', { route: ['opticnerve'] }]] },
+      { title: 'Crossing at the optic chiasma', text: 'The two optic nerves meet at the chiasma. Fibres from the inner (nasal) half of each retina cross to the other side; fibres from the outer (temporal) half stay on their own side. Each optic tract then carries the opposite half of the visual field, as seen by both eyes.',
+        regions: ['chiasma', 'optictract'], paths: [['eyes', 'lgn', { route: ['opticnerve', 'chiasma', 'optictract'] }], ['eyes', 'lgn', { route: ['opticnerve', 'chiasma', 'optictract'], cross: true, lift: 0.1 }]] },
+      { title: 'Relay in the lateral geniculate nucleus', text: 'The optic tract ends in the lateral geniculate nucleus (LGN) of the thalamus. Its layers keep the two eyes apart and sort motion from fine detail and colour before passing the signal on.',
+        regions: ['lgn'], paths: [['chiasma', 'lgn', { route: ['optictract'] }]] },
+      { title: 'Optic radiation to the cortex', text: 'From the LGN a fan of fibres called the optic radiation sweeps back through the white matter to the primary visual cortex at the rear of the brain.',
+        regions: ['lgn', 'visual'], paths: [['lgn', 'visual', { arc: 0.22 }]] },
+      { title: 'Primary visual cortex', text: 'The primary visual cortex in the occipital lobe maps the visual field: the left side receives the right half of what you see, and the right side receives the left half. From here the signal flows on to other visual areas (see the Vision process).',
+        regions: ['visual', 'occipital'], paths: [] },
+    ],
+  },
+  {
+    id: 'olfactorypath', name: 'Olfactory pathway', color: '#c77dff', view: 'top',
+    summary: 'How a smell travels from the nose to the brain, taking a shortcut that skips the thalamus.',
+    steps: [
+      { title: 'Smell molecules arrive', text: 'Odour molecules dissolve in the mucus at the roof of the nose and bind to receptor cells there. Their fibres pass up through tiny holes in the skull bone into the olfactory bulb.',
+        regions: ['olfactory'], paths: [['nose', 'olfactory', { arc: 0.12 }]] },
+      { title: 'Sorting in the olfactory bulb', text: 'In the bulb, signals from receptor cells of the same type are gathered into round clusters called glomeruli. This starts to turn a mix of molecules into a pattern the brain can recognise.',
+        regions: ['olfactory'], paths: [] },
+      { title: 'Along the olfactory tract', text: 'The olfactory tract carries the signals back to the primary olfactory cortex (piriform cortex) and the amygdala. Unlike the other senses, smell does not stop in the thalamus first, and it mostly stays on the same side.',
+        regions: ['olfactory', 'piriform', 'amygdala'], paths: [['olfactory', 'piriform', { route: ['olfactory'] }], ['olfactory', 'amygdala', { route: ['olfactory'] }]] },
+      { title: 'Emotion and memory', text: 'The olfactory cortex connects closely with the amygdala and the hippocampus (through the entorhinal cortex, not shown). That is why a smell can bring back a memory or a feeling almost instantly.',
+        regions: ['piriform', 'amygdala', 'hippocampus'], paths: [['piriform', 'amygdala', { arc: 0.2 }], ['piriform', 'hippocampus', { arc: 0.2 }]] },
+      { title: 'Recognising the smell', text: 'A relay through the thalamus carries smell signals to the orbitofrontal cortex in the frontal lobe. There the smell is identified and combined with taste to give flavour. Links to the hypothalamus (not shown) influence appetite.',
+        regions: ['piriform', 'thalamus', 'frontal'], paths: [['piriform', 'thalamus', { arc: 0.12 }], ['thalamus', 'frontal']] },
+    ],
+  },
+  {
+    id: 'auditorypath', name: 'Auditory pathway', color: '#3aa7ff', view: 'right',
+    summary: 'From the ear, up the brainstem and through the thalamus, to the auditory cortex.',
+    steps: [
+      { title: 'Sound becomes nerve signals', text: 'Sound waves vibrate the eardrum and three tiny ear bones, which pass the vibration to the fluid-filled cochlea. Hair cells there turn the movement into electrical signals that leave in the cochlear nerve and end in the cochlear nuclei of the brainstem.',
+        regions: ['cochlear'], paths: [['ears', 'cochlear', { via: [[2.7, -2.4, -0.6]], lift: 0 }]] },
+      { title: 'Both ears are compared', text: 'Signals from the cochlear nuclei go to the superior olivary complex on both sides of the brainstem. It is the first place where the two ears meet: it compares tiny differences in timing and loudness to work out where a sound is coming from.',
+        regions: ['cochlear', 'olive'], paths: [['cochlear', 'olive', { arc: 0.1 }], ['cochlear', 'olive', { arc: 0.1, cross: true }]] },
+      { title: 'Up to the midbrain', text: 'A bundle called the lateral lemniscus carries the signals up to the inferior colliculus in the midbrain. It gathers nearly all auditory information and helps trigger reflexes such as turning your head toward a sudden sound.',
+        regions: ['olive', 'ic'], paths: [['olive', 'ic', { arc: 0.1 }]] },
+      { title: 'Relay in the thalamus', text: 'The inferior colliculus passes the signals to the medial geniculate nucleus of the thalamus, the hearing relay. (Remember: lateral geniculate is for light, medial geniculate is for music.)',
+        regions: ['ic', 'mgn'], paths: [['ic', 'mgn', { arc: 0.15 }]] },
+      { title: 'Auditory cortex', text: 'The medial geniculate nucleus sends signals to the primary auditory cortex in the superior temporal gyrus, where pitch, loudness and timing are analysed. Each ear is represented in both hemispheres.',
+        regions: ['mgn', 'auditory', 'g_stg'], paths: [['mgn', 'auditory', { arc: 0.25 }]] },
+      { title: 'Making sense of sound', text: 'Nearby association areas build the sound into something meaningful. On the left side, Wernicke\u2019s area links the sounds of speech to the meanings of words (see the Language process).',
+        regions: ['auditory', 'wernicke'], paths: [['auditory', 'wernicke', { arc: 0.1 }]] },
     ],
   },
 ];

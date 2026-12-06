@@ -1,5 +1,5 @@
 // Brain Explorer: wires the side panel and toolbar to the 3D viewer.
-import { GROUPS, REGIONS, REGION_BY_ID, PROCESSES, PROCESS_BY_ID, TOUR } from './data.js';
+import { GROUPS, REGIONS, REGION_BY_ID, PROCESSES, PROCESS_BY_ID, TOUR, isDeep, isOverlay } from './data.js';
 import { BrainViewer } from './viewer.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -96,6 +96,7 @@ function renderRegion() {
       el('div', { class: 'row' },
         el('button', { type: 'button', class: 'btn btn--primary', onclick: startTour }, 'Start guided tour'),
         el('button', { type: 'button', class: 'btn', onclick: () => { const c = $('#chk-areas'); c.checked = true; c.dispatchEvent(new Event('change')); announce('Functional areas shown on the cortex.'); } }, 'Show cortex areas'),
+        el('button', { type: 'button', class: 'btn', onclick: () => { const c = $('#chk-gyri'); c.checked = true; c.dispatchEvent(new Event('change')); announce('Major gyri shown on the cortex.'); } }, 'Show major gyri'),
       ),
       el('p', { class: 'muted small', text: 'Tip: “Processes” shows how regions work together, and “Quiz” tests what you have learned.' }),
     );
@@ -119,7 +120,8 @@ function renderRegion() {
     el('ul', {}, ...r.functions.map((f) => el('li', { text: f }))),
   );
   if (r.fact) card.append(el('p', { class: 'fact' }, el('strong', { text: 'Did you know? ' }), r.fact));
-  if (r.group === 'deep') card.append(el('p', { class: 'muted small', text: 'This structure sits inside the brain, so the outer cortex is made see-through while it is selected.' }));
+  if (isDeep(r)) card.append(el('p', { class: 'muted small', text: 'This structure sits inside the brain, so the outer cortex is made see-through while it is selected.' }));
+  if (r.group === 'gyrus' && !r.deep) card.append(el('p', { class: 'muted small', text: 'A gyrus is a ridge of the folded cortex (the grooves between ridges are sulci). Gyri are drawn on top of the lobes and are shown on both sides. Boundaries are approximate.' }));
   if (r.group === 'area') card.append(el('p', { class: 'muted small', text: r.sides ? 'Shown on the left side, where this area is usually found. Cortex areas are drawn on top of the lobes.' : 'Cortex areas are drawn on top of the lobes. Boundaries are approximate.' }));
   const related = processesFor(r.id);
   if (related.length) {
@@ -335,7 +337,7 @@ function renderQuiz() {
 }
 
 function startQuiz() {
-  const pool = REGIONS.filter((r) => r.group !== 'area');
+  const pool = REGIONS.filter((r) => !isOverlay(r) && !r.noQuiz);
   const qs = shuffle(pool).slice(0, 10).map((r, i) => ({
     type: i % 2 === 0 ? 'locate' : 'function',
     id: r.id,
@@ -476,6 +478,7 @@ function bindToolbar() {
 
   for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => { withViewer((v) => v.setView(b.dataset.view)); announce(`${b.textContent} view.`); });
   $('#chk-areas').addEventListener('change', (e) => withViewer((v) => v.setAreas(e.target.checked)));
+  $('#chk-gyri').addEventListener('change', (e) => withViewer((v) => v.setGyri(e.target.checked)));
   $('#chk-right').addEventListener('change', (e) => withViewer((v) => v.setHemisphere(1, e.target.checked)));
   $('#chk-left').addEventListener('change', (e) => withViewer((v) => v.setHemisphere(-1, e.target.checked)));
   const range = $('#rng-cortex');
@@ -492,14 +495,12 @@ function bindToolbar() {
 
 function buildLegend() {
   const body = $('#legend-body');
+  const list = (rs, shape) => el('ul', { class: 'legend__list' }, ...rs.map((r) => el('li', {}, swatch(r.color, shape), r.name)));
+  for (const g of GROUPS) body.append(el('h3', { text: g.title }), list(REGIONS.filter((r) => r.group === g.id)));
   body.append(
-    el('h3', { text: 'Regions' }),
-    el('ul', { class: 'legend__list' }, ...REGIONS.filter((r) => r.group !== 'area').map((r) => el('li', {}, swatch(r.color), r.name))),
-    el('h3', { text: 'Cortex areas (when shown)' }),
-    el('ul', { class: 'legend__list' }, ...REGIONS.filter((r) => r.group === 'area').map((r) => el('li', {}, swatch(r.color), r.name))),
     el('h3', { text: 'Signal pathways' }),
-    el('ul', { class: 'legend__list' }, ...PROCESSES.map((p) => el('li', {}, swatch(p.color, 'bar'), p.name))),
-    el('p', { class: 'muted small', text: 'Solid colour = region. Glowing line with arrow = pathway. Dimmed regions are not involved in the current step.' }),
+    list(PROCESSES.map((p) => ({ color: p.color, name: p.name })), 'bar'),
+    el('p', { class: 'muted small', text: 'Solid colour = region. Glowing line with arrow = pathway. Dimmed regions are not involved in the current step. Gyri and functional areas appear on the cortex when switched on in View options.' }),
   );
   if (window.matchMedia('(min-width: 900px)').matches) $('#legend').open = true;
 }
@@ -566,7 +567,7 @@ async function start() {
     if (res.reason) $('#fallback-reason').textContent = `The 3D view couldn’t start (${res.reason}).`;
     $('#hint').hidden = true;
     for (const id of ['btn-labels', 'btn-inside', 'btn-rotate', 'btn-reset', 'btn-shot']) $('#' + id).disabled = true;
-    for (const b of document.querySelectorAll('[data-view], #chk-areas, #chk-left, #chk-right, #rng-cortex')) b.disabled = true;
+    for (const b of document.querySelectorAll('[data-view], #chk-areas, #chk-gyri, #chk-left, #chk-right, #rng-cortex')) b.disabled = true;
     $('#canvas').hidden = true;
   } else bindTooltip();
   document.body.dataset.ready = res.ok ? 'true' : 'fallback';

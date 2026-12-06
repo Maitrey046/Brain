@@ -9,14 +9,16 @@ It is a plain static site: no build step, no server, no database, no external 3D
 ## Features
 
 **Anatomy**
-- 19 selectable regions: the four lobes, cerebellum, brainstem, hippocampus, amygdala, thalamus, hypothalamus, pineal gland, basal ganglia, corpus callosum, plus cortex areas (primary motor, somatosensory, Broca's, Wernicke's, auditory, primary visual)
+- 41 selectable regions: the four lobes, cerebellum, brainstem, hippocampus, amygdala, thalamus, hypothalamus, basal ganglia, corpus callosum, the **pineal gland**, plus cortex areas (primary motor, somatosensory, Broca's, Wernicke's, auditory, primary visual)
+- **Major gyri** (12): superior, middle and inferior frontal, precentral, postcentral, supramarginal, angular, superior, middle and inferior temporal, cingulate and parahippocampal. Switch on "Show major gyri on the cortex" in View options. The cingulate and parahippocampal gyri lie on the inner surface, so they are drawn as bands you see with "See inside" or by selecting them
+- **Sensory pathway structures** (inside the brain): optic nerve, optic chiasma, optic tract, lateral geniculate nucleus; olfactory bulb and tract, piriform cortex; cochlear nuclei, superior olivary complex, inferior colliculus, medial geniculate nucleus
 - Click the model, click a label, hover for a name tooltip, search, or use the list; each region has location, functions, a "Did you know?" fact and links to the processes it takes part in
 
 **Processes** (4-step animated sequences with play/pause, back/next, glowing pathways with direction arrows)
-Sensory input, Movement, Memory formation, Emotion, Attention, Language, Vision, Pain, Reward and habits, Stress response, Sleep and wake
+Sensory input, Movement, Memory formation, Emotion, Attention, Language, Vision, Pain, Reward and habits, Stress response, Sleep and wake (now including the pineal gland and melatonin), plus three detailed pathways: **Visual pathway** (retina, optic nerve, chiasma with partial crossing, optic tract, LGN, optic radiation, V1), **Olfactory pathway** (nose, bulb, tract, piriform cortex, amygdala and hippocampus, orbitofrontal cortex; skips the thalamus first) and **Auditory pathway** (cochlea, cochlear nuclei, superior olive, inferior colliculus, MGN, auditory cortex, Wernicke's area)
 
 **Learning tools**
-- Guided tour through 13 structures
+- Guided tour through 12 structures
 - 10-question quiz ("which region is highlighted?" and "which region does this?")
 - Shareable links: the URL records the selected region or process step, e.g. `#r=hippocampus` or `#p=memory&s=3`
 
@@ -80,6 +82,8 @@ All asset URLs are relative (`./vendor/...`, `./js/...`), so the site works unde
 ## Customising
 
 - Text, colours, facts, tour order and processes: `js/data.js` (add a process by adding an object with steps and `[from, to]` pathways)
+- Pathway options: `route: ['opticnerve', 'chiasma', 'optictract']` makes a pathway follow those nerves and tracts, `cross: true` switches sides after the chiasma (or ends on the opposite side), `via: [[x, y, z]]` adds waypoints, `lift` raises the line
+- Gyri boundaries: `gyrusOf()` in `js/brainModel.js`; nerve, tract and nucleus positions are in `buildBrain()`
 - Brain shape (fold density, lobe boundaries): constants at the top of `js/brainModel.js` and the noise frequencies in `buildHemisphere`
 - Mesh detail: `buildBrain({ detail })` in `js/viewer.js` (56 desktop, 40 touch devices)
 

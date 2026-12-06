@@ -1,7 +1,7 @@
 // 3D viewer: renderer, camera controls, region highlighting, HTML labels and signal pathways.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { REGIONS, REGION_BY_ID, PROCESS_BY_ID, EXTERNALS } from './data.js';
+import { REGIONS, REGION_BY_ID, PROCESS_BY_ID, EXTERNALS, isDeep, isOverlay } from './data.js';
 import { buildBrain } from './brainModel.js';
 
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -53,6 +53,7 @@ export class BrainViewer {
     this._pathGroups = new Map();
     this._lastT = performance.now();
     this.areasOn = false;
+    this.gyriOn = false;
     this.userCortex = 1;
     this.hemi = { 1: true, '-1': true };
     this.onHover = null;
@@ -142,6 +143,8 @@ export class BrainViewer {
 
   setAreas(on) { this.areasOn = on; this._recomputeTargets(); this._dirty = true; }
 
+  setGyri(on) { this.gyriOn = on; this._recomputeTargets(); this._dirty = true; }
+
   setCortexOpacity(v) { this.userCortex = v; this._recomputeTargets(); this._dirty = true; }
 
   setHemisphere(side, on) {
@@ -177,9 +180,15 @@ export class BrainViewer {
     this._recomputeTargets();
     if (id && focus) {
       const r = REGION_BY_ID[id];
-      const target = new THREE.Vector3(...r.focus);
-      const dist = this._fit() * r.zoom;
-      const pos = target.clone().addScaledVector(new THREE.Vector3(...r.view).normalize(), dist);
+      const a = this.brain.anchors[id];
+      // Regions without an explicit camera pose (the gyri) are framed from their own surface point and normal.
+      const target = r.focus ? new THREE.Vector3(...r.focus) : a.pos.clone();
+      let vdir;
+      if (r.view) vdir = new THREE.Vector3(...r.view);
+      else if (a.normal) vdir = a.normal.clone().addScaledVector(HOME_DIR, 0.35);
+      else vdir = new THREE.Vector3(1, 0.5, 0.5);
+      const dist = this._fit() * (r.zoom ?? 0.62);
+      const pos = target.clone().addScaledVector(vdir.normalize(), dist);
       this._flyTo(pos, target, 900);
     }
     this._dirty = true;
@@ -266,47 +275,58 @@ export class BrainViewer {
   _recomputeTargets() {
     const sel = this.selected;
     const selR = sel ? REGION_BY_ID[sel] : null;
-    const selDeep = !!selR && selR.group === 'deep';
+    const selDeep = !!selR && isDeep(selR);
+    const selOverlay = !!selR && isOverlay(selR);
+    // Inner structures that would only clutter the view unless they are the point of it.
+    const innerOnly = (r) => r.group === 'pathway' || (r.group === 'gyrus' && r.deep);
+    const selInner = !!selR && innerOnly(selR);
     let cur = new Set(), past = new Set();
     if (this.proc) {
       const steps = PROCESS_BY_ID[this.proc.id].steps;
       cur = new Set(steps[this.proc.step].regions);
       for (let i = 0; i < this.proc.step; i++) for (const r of steps[i].regions) past.add(r);
     }
-    const curHasArea = [...cur].some((id) => REGION_BY_ID[id].group === 'area');
-    // Deep structures only render when something lets you see inside, so they never leak through the midline fissure.
-    const deepShown = this.inside || selDeep || !!this.proc || !this.hemi[1] || !this.hemi['-1'] || this.userCortex < 0.9;
+    const curHasArea = [...cur].some((id) => isOverlay(REGION_BY_ID[id]));
     for (const r of REGIONS) {
       let o = 1, e = 0, pulse = false;
       const g = r.group;
-      if (g === 'area') {
-        o = this.areasOn ? 0.92 : 0;
-        e = this.areasOn ? 0.12 : 0;
+      if (isOverlay(r)) {
+        const on = g === 'area' ? this.areasOn : this.gyriOn;
+        o = on ? 0.92 : 0;
+        e = on ? 0.12 : 0;
         if (this.proc) {
           if (cur.has(r.id)) { o = 1; e = 0.5; pulse = true; }
           else if (past.has(r.id)) o = Math.max(o, 0.6);
         } else if (sel === r.id) { o = 1; e = 0.5; }
-        else if (sel && this.areasOn) o = 0.5;
+        else if (selR && selR.group === 'gyrus' && g === 'area') o = 0; // keep a selected gyrus clear of area patches drawn over it
+        else if (sel && on) o = 0.5;
       } else if (this.proc) {
         const isCur = cur.has(r.id), isPast = past.has(r.id);
         if (g === 'cortex') {
           o = isCur ? 0.62 : isPast ? 0.3 : 0.11;
           if (curHasArea) o = Math.max(o, 0.42);
-        } else o = isCur ? 1 : isPast ? 0.55 : g === 'base' ? 0.3 : 0.2;
+        } else {
+          o = isCur ? 1 : isPast ? 0.55 : g === 'base' ? 0.3 : 0.2;
+          if (innerOnly(r) && !isCur && !isPast && !this.inside) o = 0;
+        }
         if (isCur) { e = 0.4; pulse = true; }
       } else if (sel) {
         if (r.id === sel) { o = 1; e = 0.42; }
-        else if (g === 'cortex') o = selDeep ? 0.1 : selR.group === 'area' ? 0.6 : 0.3;
-        else o = selDeep ? 0.34 : 0.32;
+        else if (g === 'cortex') o = selDeep ? 0.1 : selOverlay ? 0.6 : 0.3;
+        else {
+          o = selDeep ? 0.34 : 0.32;
+          if (innerOnly(r)) o = selInner ? 0.16 : this.inside ? o : 0;
+        }
       } else if (g === 'cortex') {
         o = Math.min(this.userCortex, this.inside ? CORTEX_GHOST : 1);
       }
-      if (g === 'deep' && !deepShown) o = 0;
       if (g === 'cortex' && this.inside && o > CORTEX_GHOST && r.id !== sel && !cur.has(r.id)) o = CORTEX_GHOST;
       if (!this.proc && !sel && this.hovered === r.id) e = Math.max(e, 0.16);
       this._targets[r.id] = { o, e, pulse };
     }
-    this._insideVisible = deepShown;
+    this._insideVisible = this.inside || selDeep || !!this.proc;
+    // Structures that poke outside the brain stay hidden until the cortex is see-through.
+    this._innerVisible = this._insideVisible || this.userCortex < 0.7;
   }
 
   _applyMaterial(id, time) {
@@ -315,7 +335,9 @@ export class BrainViewer {
     m.transparent = s.o < 0.995;
     m.depthWrite = s.o >= 0.995;
     m.emissiveIntensity = s.e + (t.pulse && !REDUCED ? 0.14 * Math.sin(time * 4) : 0);
-    m.visible = s.o > 0.01;
+    const r = REGION_BY_ID[id];
+    const inner = r.group === 'pathway' || (r.group === 'gyrus' && r.deep);
+    m.visible = s.o > 0.01 && (!inner || this._innerVisible);
   }
 
   // ---------------------------------------------------------------- pathways
@@ -331,6 +353,41 @@ export class BrainViewer {
     return p;
   }
 
+  /**
+   * Curve for one pathway on one side (sx = 1 right, -1 left).
+   * Plain paths arc between two anchors. With `route` (region ids) the curve follows the nerves and tracts
+   * of those regions; `via` adds extra waypoints (right-side coordinates); `cross` switches to the opposite
+   * side after the optic chiasma (or, with no route, ends on the opposite side); `lift` raises the curve.
+   */
+  _pathCurve(from, to, opts, sx) {
+    const lift = opts.lift ?? 0;
+    if (!opts.route && !opts.via) {
+      const A = this._anchorPos(from, sx), B = this._anchorPos(to, opts.cross ? -sx : sx);
+      const mid = A.clone().add(B).multiplyScalar(0.5);
+      const len = A.distanceTo(B);
+      const out = mid.clone().sub(new THREE.Vector3(0, 0.2, -0.3));
+      out.x *= 0.25;
+      if (out.lengthSq() < 1e-4) out.set(0, 1, 0);
+      out.normalize();
+      mid.addScaledVector(out, (opts.arc ?? 0.18) * len);
+      return new THREE.CatmullRomCurve3([A, mid, B], false, 'catmullrom', 0.5);
+    }
+    const pts = [this._anchorPos(from, sx)];
+    const push = (p) => { if (pts[pts.length - 1].distanceTo(p) > 0.08) pts.push(p); };
+    for (const [x, y, z] of opts.via || []) push(new THREE.Vector3(x * sx, y, z));
+    let side = sx;
+    for (const id of opts.route || []) {
+      const a = this.brain.anchors[id];
+      if (a.track) for (const p of a.track) push(new THREE.Vector3(p.x * side, p.y, p.z));
+      else push(this._anchorPos(id, side));
+      if (id === 'chiasma' && opts.cross) side = -sx;
+    }
+    const B = this._anchorPos(to, side);
+    if (pts[pts.length - 1].distanceTo(B) > 0.08) pts.push(B); else pts[pts.length - 1] = B;
+    if (lift) for (const p of pts) p.y += lift;
+    return new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+  }
+
   _ensurePathGroup(procId) {
     if (this._pathGroups.has(procId)) return this._pathGroups.get(procId);
     const proc = PROCESS_BY_ID[procId];
@@ -340,21 +397,12 @@ export class BrainViewer {
     const byKey = new Map();
     proc.steps.forEach((step, si) => {
       for (const [from, to, opts = {}] of step.paths) {
-        const key = `${from}>${to}`;
+        const key = `${from}>${to}` + (opts.route ? `|${opts.route.join('+')}` : '') + (opts.via ? '|via' : '') + (opts.cross ? '|x' : '');
         if (byKey.has(key)) { for (const e of byKey.get(key)) e.steps.add(si); continue; }
         const list = [];
         const limited = [from, to].map((id) => REGION_BY_ID[id] && REGION_BY_ID[id].sides).find(Boolean);
         for (const sx of opts.single ? [1] : limited || [1, -1]) {
-          const A = this._anchorPos(from, sx), B = this._anchorPos(to, sx);
-          const mid = A.clone().add(B).multiplyScalar(0.5);
-          const len = A.distanceTo(B);
-          const out = mid.clone().sub(new THREE.Vector3(0, 0.2, -0.3));
-          out.x *= 0.25;
-          if (out.lengthSq() < 1e-4) out.set(0, 1, 0);
-          out.normalize();
-          const arc = opts.arc ?? 0.18;
-          mid.addScaledVector(out, arc * len);
-          const curve = new THREE.CatmullRomCurve3([A, mid, B], false, 'catmullrom', 0.5);
+          const curve = this._pathCurve(from, to, opts, sx);
           const g = new THREE.Group();
           const tube = new THREE.Mesh(
             new THREE.TubeGeometry(curve, 56, 0.05, 8, false),
@@ -430,7 +478,7 @@ export class BrainViewer {
     this._labels = {};
     for (const r of REGIONS) {
       const el = document.createElement('div');
-      el.className = 'label is-hidden' + (r.group === 'deep' ? ' label--inside' : '');
+      el.className = 'label is-hidden' + (isDeep(r) ? ' label--inside' : '');
       el.style.setProperty('--c', r.color);
       el.setAttribute('aria-hidden', 'true');
       el.innerHTML = '<span class="label__dot"></span><span class="label__text"></span>';
@@ -457,7 +505,7 @@ export class BrainViewer {
       if (show) {
         const sides = (r.sides || [1, -1]).filter((sd) => this.hemi[sd]);
         if (!sides.length) show = false;
-        else if (r.group === 'deep') {
+        else if (isDeep(r)) {
           show = this._insideVisible;
           let best = null, bd = Infinity;
           for (const sx of sides) {
