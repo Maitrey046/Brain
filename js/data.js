@@ -18,7 +18,7 @@ export const isOverlay = (r) => r.group === 'area' || (r.group === 'gyrus' && !r
 /**
  * group: 'cortex' lobes cover the surface, 'base' parts are visible from outside,
  *        'deep' parts sit inside the cerebrum and need the cortex made see-through,
- *        'gyrus' ridges are painted on the cortex (deep: true = on the inner surface, drawn as a 3D band),
+ *        'gyrus' ridges are painted on the cortex (medial: true = on the inner surface facing the midline),
  *        'pathway' structures (nerves, tracts and relay nuclei of vision, smell and hearing) sit inside.
  * dir:   unit direction (in the lobe's ellipsoid frame) used to place labels and pathway ends.
  * focus/view/zoom: where the camera looks when the region is selected.
@@ -97,7 +97,7 @@ export const REGIONS = [
       'Spatial memory and finding your way',
       'Helping memories settle into the cortex over time',
     ],
-    dir: [0, 0, 0], focus: [1.6, -0.5, -0.5], view: [1, 0.55, 0.5], zoom: 0.62,
+    dir: [0, 0, 0], view: [1, 0.55, 0.5], zoom: 0.62,
   },
   {
     id: 'amygdala', name: 'Amygdala', group: 'deep', color: '#d9444f',
@@ -107,7 +107,7 @@ export const REGIONS = [
       'Triggering fast fear and arousal responses',
       'Giving memories their emotional weight',
     ],
-    dir: [0, 0, 0], focus: [1.8, -1.05, 1.1], view: [1, 0.5, 0.6], zoom: 0.58,
+    dir: [0, 0, 0], view: [1, 0.5, 0.6], zoom: 0.58,
   },
   {
     id: 'thalamus', name: 'Thalamus', group: 'deep', color: '#38bdd8',
@@ -117,7 +117,7 @@ export const REGIONS = [
       'Helps filter what gets your attention',
       'Takes part in sleep, wakefulness and movement loops',
     ],
-    dir: [0, 0, 0], focus: [0.6, 0.3, -0.3], view: [1, 0.55, 0.55], zoom: 0.58,
+    dir: [0, 0, 0], view: [1, 0.55, 0.55], zoom: 0.58,
   },
   {
     id: 'hypothalamus', name: 'Hypothalamus', group: 'deep', color: '#ffb36b',
@@ -128,7 +128,7 @@ export const REGIONS = [
       'Controls the pituitary gland, linking the nervous system to hormones',
       'Drives body responses to stress and emotion',
     ],
-    dir: [0, 0, 0], focus: [0.3, -0.55, 0.4], view: [1, 0.4, 0.7], zoom: 0.5,
+    dir: [0, 0, 0], view: [1, 0.4, 0.7], zoom: 0.5,
   },
   {
     id: 'basal', name: 'Basal ganglia', group: 'deep', color: '#e07bb8',
@@ -138,7 +138,7 @@ export const REGIONS = [
       'Builds habits and learns from rewards (dopamine)',
       'Works in loops with the frontal cortex and thalamus',
     ],
-    dir: [0, 0, 0], focus: [1.6, 0.5, 0.1], view: [1, 0.6, 0.6], zoom: 0.6,
+    dir: [0, 0, 0], view: [1, 0.6, 0.6], zoom: 0.6,
   },
   {
     id: 'callosum', name: 'Corpus callosum', group: 'deep', color: '#cfd6e6',
@@ -148,7 +148,7 @@ export const REGIONS = [
       'Lets the two sides share information and coordinate',
       'Carries hundreds of millions of nerve fibres',
     ],
-    dir: [0, 0, 0], focus: [0, 1.7, 0], view: [1, 0.5, 0.5], zoom: 0.65,
+    dir: [0, 0, 0], view: [1, 0.5, 0.5], zoom: 0.65,
   },
   {
     id: 'motor', name: 'Primary motor cortex', group: 'area', color: '#2f6bff',
@@ -158,7 +158,7 @@ export const REGIONS = [
       'Laid out as a body map: hands and face get a large share',
       'Each side mostly controls the opposite side of the body',
     ],
-    dir: [0, 0, 0], focus: [1.6, 2.0, 0.6], view: [0.6, 1, 0.5], zoom: 0.65,
+    dir: [0, 0, 0], view: [0.6, 1, 0.5], zoom: 0.65,
   },
   {
     id: 'somatosensory', name: 'Somatosensory cortex', group: 'area', color: '#ffa31a',
@@ -168,7 +168,7 @@ export const REGIONS = [
       'Also laid out as a body map, mostly for the opposite side',
       'Tells you where on your body something happened',
     ],
-    dir: [0, 0, 0], focus: [1.6, 2.0, -0.2], view: [0.6, 1, -0.2], zoom: 0.65,
+    dir: [0, 0, 0], view: [0.6, 1, -0.2], zoom: 0.65,
   },
   {
     id: 'broca', name: 'Broca\u2019s area', group: 'area', color: '#8fb5ff', sides: [-1],
@@ -178,7 +178,7 @@ export const REGIONS = [
       'Supports grammar and sentence building',
       'Damage can cause halting speech while understanding stays fairly good',
     ],
-    dir: [0, 0, 0], focus: [-2.6, 0.5, 2.2], view: [-1, 0.3, 0.7], zoom: 0.62,
+    dir: [0, 0, 0], view: [-1, 0.3, 0.7], zoom: 0.62,
   },
   {
     id: 'wernicke', name: 'Wernicke\u2019s area', group: 'area', color: '#2fd3a8', sides: [-1],
@@ -188,7 +188,7 @@ export const REGIONS = [
       'Links sounds to meanings',
       'Damage can cause fluent speech that makes little sense',
     ],
-    dir: [0, 0, 0], focus: [-2.8, 0.1, -1.5], view: [-1, 0.3, -0.5], zoom: 0.62,
+    dir: [0, 0, 0], view: [-1, 0.3, -0.5], zoom: 0.62,
   },
   {
     id: 'auditory', name: 'Auditory cortex', group: 'area', color: '#19a98a',
@@ -198,7 +198,7 @@ export const REGIONS = [
       'Analyses pitch, loudness and timing of sounds',
       'Passes sound information on for speech and music processing',
     ],
-    dir: [0, 0, 0], focus: [2.9, -0.4, 0.0], view: [1, 0.1, 0.1], zoom: 0.62,
+    dir: [0, 0, 0], view: [1, 0.1, 0.1], zoom: 0.62,
   },
   {
     id: 'visual', name: 'Primary visual cortex', group: 'area', color: '#ff5a2e',
@@ -208,7 +208,7 @@ export const REGIONS = [
       'Detects edges, orientation and motion',
       'Each side processes the opposite half of the visual field',
     ],
-    dir: [0, 0, 0], focus: [0.8, 0.3, -4.0], view: [0.5, 0.2, -1], zoom: 0.62,
+    dir: [0, 0, 0], view: [0.5, 0.2, -1], zoom: 0.62,
   },
 
   // ------------------------------------------------------------------ pineal gland
@@ -220,8 +220,7 @@ export const REGIONS = [
       'Helps set the sleep\u2013wake (circadian) rhythm together with the hypothalamic body clock',
       'Gets information about light and dark indirectly from the eyes, through a long relay that starts in the hypothalamus',
       'A hormone-making (neuroendocrine) gland: it releases melatonin into the blood rather than sending signals to other brain regions',
-    ],
-    focus: [0, 0.15, -1.3], view: [0.9, -0.1, -0.5], zoom: 0.36,
+    ], view: [0.9, -0.1, -0.5], zoom: 0.36,
   },
 
   // ------------------------------------------------------------------ major gyri
@@ -316,24 +315,24 @@ export const REGIONS = [
     ],
   },
   {
-    id: 'g_cing', name: 'Cingulate gyrus', group: 'gyrus', deep: true, color: '#fb7185',
+    id: 'g_cing', name: 'Cingulate gyrus', group: 'gyrus', medial: true, color: '#fb7185',
     location: 'Arched band on the inner (medial) surface of each hemisphere, wrapping over the corpus callosum.',
     functions: [
       'Part of the limbic system: links emotion, memory and behaviour',
       'Front part: motivation, error detection and the unpleasantness of pain',
       'Back part: memory and self-related thought (default mode network)',
     ],
-    view: [1, 0.35, 0.15], zoom: 0.62,
+    zoom: 0.62,
   },
   {
-    id: 'g_para', name: 'Parahippocampal gyrus', group: 'gyrus', deep: true, color: '#84cc16',
+    id: 'g_para', name: 'Parahippocampal gyrus', group: 'gyrus', medial: true, color: '#84cc16',
     location: 'Gyrus on the inner underside of the temporal lobe, running alongside and just below the hippocampus.',
     functions: [
       'Passes information between the cortex and the hippocampus (its front end is the entorhinal cortex)',
       'Helps you recognise scenes and places',
       'Important for forming and retrieving memories',
     ],
-    view: [0.6, -0.55, 0.8], zoom: 0.55,
+    zoom: 0.55,
   },
 
   // ------------------------------------------------------------------ visual pathway structures
@@ -344,8 +343,7 @@ export const REGIONS = [
       'Carries signals from the retina\u2019s ganglion cells to the brain',
       'Each nerve carries information from one eye only',
       'Really an extension of the brain itself (the retina grows out of the developing brain), so it is wrapped in the same protective layers',
-    ],
-    focus: [0.9, -1.25, 3.0], view: [0.6, -0.8, 0.5], zoom: 0.55,
+    ], view: [0.6, -0.8, 0.5], zoom: 0.55,
   },
   {
     id: 'chiasma', name: 'Optic chiasma', group: 'pathway', color: '#ffbe3d',
@@ -354,8 +352,7 @@ export const REGIONS = [
       'Fibres from the inner (nasal) half of each retina cross to the opposite side',
       'Fibres from the outer (temporal) half stay on the same side',
       'So each optic tract carries the opposite half of the visual field, seen by both eyes',
-    ],
-    focus: [0, -1.05, 1.1], view: [0.5, -0.8, 0.9], zoom: 0.4,
+    ], view: [0.5, -0.8, 0.9], zoom: 0.4,
   },
   {
     id: 'optictract', name: 'Optic tract', group: 'pathway', color: '#f4a62a',
@@ -364,8 +361,7 @@ export const REGIONS = [
       'Carries signals from both eyes about the opposite side of the visual field',
       'Most fibres end in the lateral geniculate nucleus',
       'A few branch to the midbrain for reflexes such as the pupil light reflex and turning the eyes to a movement',
-    ],
-    focus: [0.85, -0.85, 0.3], view: [1, -0.3, 0.45], zoom: 0.5,
+    ], view: [1, -0.3, 0.45], zoom: 0.5,
   },
   {
     id: 'lgn', name: 'Lateral geniculate nucleus', group: 'pathway', color: '#ff8c42',
@@ -374,8 +370,7 @@ export const REGIONS = [
       'Main relay of visual signals on their way to the primary visual cortex',
       'Has six layers: two for motion and coarse detail, four for fine detail and colour',
       'Keeps the input from the two eyes in separate layers, and also receives a lot of feedback from the cortex',
-    ],
-    focus: [1.0, 0, -0.8], view: [1, 0.2, -0.45], zoom: 0.4,
+    ], view: [1, 0.2, -0.45], zoom: 0.4,
   },
 
   // ------------------------------------------------------------------ olfactory pathway structures
@@ -386,8 +381,7 @@ export const REGIONS = [
       'Receives smell signals from the receptor cells in the nose (cranial nerve I)',
       'Sorts odour signals in round clusters called glomeruli',
       'Sends them back along the olfactory tract to the olfactory cortex and amygdala',
-    ],
-    focus: [0.75, -1.1, 2.7], view: [0.7, -0.8, 0.5], zoom: 0.55,
+    ], view: [0.7, -0.8, 0.5], zoom: 0.55,
   },
   {
     id: 'piriform', name: 'Piriform cortex', group: 'pathway', color: '#e0aaff', noQuiz: true,
@@ -396,8 +390,7 @@ export const REGIONS = [
       'First stage of smell processing in the cortex',
       'Recognises odour patterns',
       'Connects strongly to the amygdala, the hippocampus and (via the thalamus) the frontal lobe',
-    ],
-    focus: [1.38, -1.28, 1.75], view: [0.8, -0.7, 0.6], zoom: 0.4,
+    ], view: [0.8, -0.7, 0.6], zoom: 0.4,
   },
 
   // ------------------------------------------------------------------ auditory pathway structures
@@ -408,8 +401,7 @@ export const REGIONS = [
       'First brainstem stop for hearing: every cochlear-nerve fibre ends here',
       'Begins sorting sound by pitch, timing and loudness',
       'Sends signals up the brainstem on both sides',
-    ],
-    focus: [0.55, -2.1, -0.85], view: [0.7, 0.2, -1], zoom: 0.42,
+    ], view: [0.7, 0.2, -1], zoom: 0.42,
   },
   {
     id: 'olive', name: 'Superior olivary complex', group: 'pathway', color: '#7ad7c4', noQuiz: true,
@@ -418,8 +410,7 @@ export const REGIONS = [
       'First place where signals from both ears meet',
       'Compares tiny differences in arrival time and loudness to work out where a sound is coming from',
       'Sends the combined signal up the lateral lemniscus',
-    ],
-    focus: [0.35, -1.8, -0.35], view: [1, 0.2, 0.1], zoom: 0.42,
+    ], view: [1, 0.2, 0.1], zoom: 0.42,
   },
   {
     id: 'ic', name: 'Inferior colliculus', group: 'pathway', color: '#4aa8ff',
@@ -428,8 +419,7 @@ export const REGIONS = [
       'Main hearing relay in the midbrain, collecting nearly all signals that come up from the brainstem',
       'Helps locate sounds',
       'Helps trigger startle and head-turning reflexes to sudden sounds',
-    ],
-    focus: [0.3, -0.6, -0.9], view: [0.8, 0.3, -1], zoom: 0.42,
+    ], view: [0.8, 0.3, -1], zoom: 0.42,
   },
   {
     id: 'mgn', name: 'Medial geniculate nucleus', group: 'pathway', color: '#2f8cf0',
@@ -438,8 +428,7 @@ export const REGIONS = [
       'Thalamic relay for hearing: passes sound signals on to the auditory cortex',
       'Organised by pitch, like a keyboard',
       'Also receives feedback from the auditory cortex',
-    ],
-    focus: [0.62, -0.12, -1.1], view: [0.9, 0.2, -0.9], zoom: 0.4,
+    ], view: [0.9, 0.2, -0.9], zoom: 0.4,
   },
 ];
 
@@ -496,7 +485,7 @@ export const REGION_BY_ID = Object.fromEntries(REGIONS.map((r) => [r.id, r]));
 /** Off-brain markers used as the start or end of a pathway. Position is for the right side. */
 export const EXTERNALS = {
   body: { name: 'Body (via spinal cord)', pos: [0, -4.55, -1.15] },
-  eyes: { name: 'Eyes', pos: [1.5, -0.55, 5.5] },
+  eyes: { name: 'Eyes', pos: [1.5, -0.9, 5.5] },
   ears: { name: 'Ears', pos: [4.7, -0.9, -0.2] },
   nose: { name: 'Nose (smell receptors)', pos: [0.45, -2.15, 4.9] },
 };

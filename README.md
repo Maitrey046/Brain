@@ -89,3 +89,13 @@ All asset URLs are relative (`./vendor/...`, `./js/...`), so the site works unde
 
 ## Credits
 Three.js (MIT, see `vendor/LICENSE-three.txt`). Simplex noise algorithm by Stefan Gustavson (public domain).
+
+
+## Cortex data and credits
+
+The cerebral cortex is a real human brain surface, not a generated shape. It is the group-average (S1200, MSMAll) pial surface of the Human Connectome Project in fsLR 32k space, with separate left and right hemispheres. Lobes, major gyri and functional areas are labelled from the Glasser et al. (2016) HCP-MMP1.0 parcellation (see `js/cortexData.js`, generated from the data distributed in the `hcp_utils` Python package).
+
+- Data were provided by the Human Connectome Project, WU-Minn Consortium (Principal Investigators: David Van Essen and Kamil Ugurbil; 1U54MH091657) funded by the 16 NIH Institutes and Centers that support the NIH Blueprint for Neuroscience Research, and by the McDonnell Center for Systems Neuroscience at Washington University.
+- Glasser, M.F. et al. (2016). A multi-modal parcellation of human cerebral cortex. Nature 536, 171-178.
+- The folds are slightly exaggerated using the surface's own sulcal depth, because the group average is smoother than a single brain.
+- The cerebellum, brainstem, deep structures and sensory pathway structures are simplified models placed using standard (MNI) anatomical coordinates.

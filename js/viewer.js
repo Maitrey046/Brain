@@ -176,6 +176,10 @@ export class BrainViewer {
 
   /** Highlight a region (or clear with null). Optionally move the camera to it. */
   setSelection(id, { focus = true } = {}) {
+    // Gyri on the inner (medial) surface: hide the opposite hemisphere while selected so the surface can be seen.
+    if (this._autoHid !== undefined) { this.setHemisphere(this._autoHid, true); this._autoHid = undefined; }
+    const sr = id ? REGION_BY_ID[id] : null;
+    if (sr && sr.medial && this.hemi[-1]) { this.setHemisphere(-1, false); this._autoHid = -1; }
     this.selected = id;
     this._recomputeTargets();
     if (id && focus) {
